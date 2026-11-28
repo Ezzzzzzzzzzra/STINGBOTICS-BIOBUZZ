@@ -14,6 +14,7 @@ public class kvTune extends OpMode {
     double[] increments = {0.000001, 0.00001, 0.0001, 0.001, 0.01};
     int incrementIdx = 4; // starts at 0.001
 
+
     @Override
     public void init() {
         shooter.init(hardwareMap);

@@ -15,7 +15,7 @@ public class Shooter{
     private double encoderPPR = 28;
     private double gearRatio = 1;
 
-    public double kS = 0.065249, kV = 0, kP = 0; //SET WITH TUNED VALUES
+    public double kS = 0.065249, kV = 0.000161, kP = 0; //SET WITH TUNED VALUES
 
     public void init(HardwareMap hwMap) {
         m1 = hwMap.get(DcMotorEx.class, "shootLeft");

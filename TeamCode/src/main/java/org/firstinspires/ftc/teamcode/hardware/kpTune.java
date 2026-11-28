@@ -6,10 +6,10 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 @TeleOp
 public class kpTune extends OpMode {
     Shooter shooter = new Shooter();
-    public static double kV = 0.01;
-    public double kS = 0; //SET WITH TUNED VALUE
-    public double kP = 0; //SET WITH TUNED VALUE
-    public double goalRPM = 1500; /*SHOULD BE GREATEST EXPECTED RPM
+    public static double kP = 0.01;
+    public double kS = 0.065249; //SET WITH TUNED VALUE
+    public double kV = 0.000155; //SET WITH TUNED VALUE
+    public double goalRPM = 3800; /*SHOULD BE GREATEST EXPECTED RPM
     FOR EXAMPLE SHOOTING LARGE BALL FROM FAR*/
 
 
@@ -31,9 +31,9 @@ public class kpTune extends OpMode {
         double currentStep = increments[incrementIdx];
 
         if (gamepad1.a) {
-            goalRPM = 1500;
+            goalRPM = 3800;
         }    else if (gamepad1.b) {
-            goalRPM = 800; /* SHOULD BE LOWEST REALISTIC VALUE
+            goalRPM = 2800; /* SHOULD BE LOWEST REALISTIC VALUE
             FOR EXAMPLE SHOOTING SMALL BALL FROM CLOSE*/
         }
 
