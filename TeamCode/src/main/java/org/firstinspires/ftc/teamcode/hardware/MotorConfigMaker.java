@@ -7,18 +7,24 @@ package org.firstinspires.ftc.teamcode.hardware;
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+
 @TeleOp
 @Configurable
 public class MotorConfigMaker extends OpMode {
-
+    private Follower follower;
     public static double MotorVelocity = 0;
     public static double hood_angle = 0.3;
     public static double pinion_pos = 0.3;
+
+    boolean shitza = false;
 
     Shooter shooter = new Shooter();
     Robot robot = new Robot();
@@ -32,7 +38,7 @@ public class MotorConfigMaker extends OpMode {
 
     public void init() {
         shooter.init(hardwareMap);
-
+        follower = Constants.create(hardwareMap);
         robot.init(hardwareMap, timer);
         telemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
     }
@@ -44,11 +50,35 @@ public class MotorConfigMaker extends OpMode {
         previousGamepad2.copy(currentGamepad2);
         currentGamepad2.copy(gamepad2);
 
-        robot.hood.setPosition(hood_angle);
+        robot.rightHood.setPosition(hood_angle);
         robot.pinion.setPosition(pinion_pos);
         shooter.setVelocity(MotorVelocity);
+        if(gamepad1.rightTriggerWasPressed()) {
+            if (shitza) {
+                robot.intake.setPower(0);
+                shitza = false;
+            } else {
+                robot.intake.setPower(1);
+                shitza = true;
+            }
+        }
+            if(gamepad1.leftTriggerWasPressed()) {
+                if (shitza) {
+                    robot.intake.setPower(0);
+                    shitza = false;
+                } else {
+                    robot.intake.setPower(-1);
+                    shitza = true;
+                }
+            }
+        ManualDrive.driveOrHold(
+                follower,
+                -gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
+                -gamepad1.right_stick_x
 
-
+        );
+        follower.update();
         telemetry.addLine("----------------");
         telemetry.addData("Current Velocity", shooter.getVelocity());
         telemetry.addData("Shooter RPM", shooter.getRPM());
