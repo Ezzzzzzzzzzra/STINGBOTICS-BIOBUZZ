@@ -19,6 +19,7 @@ import org.firstinspires.ftc.robotcore.external.matrices.VectorF;
 import org.firstinspires.ftc.teamcode.hardware.MotionProfile1D;
 import org.firstinspires.ftc.teamcode.hardware.Robot;
 import org.firstinspires.ftc.teamcode.hardware.Shooter;
+import org.firstinspires.ftc.teamcode.hardware.Turret;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.procedures.Tests;
 
@@ -32,6 +33,8 @@ public class DriveOpMode extends OpMode{
     Robot robot = new Robot();
 
     Shooter shooter = new Shooter();
+
+    Turret turret = new Turret();
 
     private Follower follower;
 
@@ -73,8 +76,9 @@ public class DriveOpMode extends OpMode{
         shooter.init(hardwareMap);
 
 
-        follower = Constants.create(hardwareMap);
 
+        follower = Constants.create(hardwareMap);
+        turret.init(hardwareMap, timer);
 
         telemetry.addLine("Initialized!");
         telemetry.update();
@@ -97,6 +101,9 @@ public class DriveOpMode extends OpMode{
 
         );
         follower.update();
+        turret.changeTarget(Turret.Alliance.BLUE, follower);
+        turret.autoAim(follower);
+
 
         if(shooterState == state.ON){
             shooter.setPower(-.8);
@@ -163,23 +170,27 @@ public class DriveOpMode extends OpMode{
         // Sets power levels
         // Works because each index corresponds with the same wheel in both array
 
-        telemetry.addData("frontLeft", robot.frontLeft.getPower());
+        /*telemetry.addData("frontLeft", robot.frontLeft.getPower());
         telemetry.addData("backLeft", robot.backLeft.getPower());
         telemetry.addData("frontRight", robot.frontRight.getPower());
         telemetry.addData("backRight", robot.backRight.getPower());
         telemetry.addData("blue#", robot.achintaSensor.blue());
         telemetry.addData("red#", robot.achintaSensor.red());
         telemetry.addData("green#", robot.achintaSensor.green());
-        telemetry.addData("Detected Color: ", detectedColor);
-
-
+        telemetry.addData("Detected Color: ", detectedColor);*/
 
         // telemetryA.addData("x-encoder", robot.odometry.getEncoderX());
         // telemetryA.addData("y-encoder", robot.odometry.getEncoderY());
 
-
+        telemetry.addData("robot x" , follower.pose().x());
+        telemetry.addData("robot y" , follower.pose().y());
+        telemetry.addData("heading" , follower.pose().heading());
+        telemetry.addData("turret angle" , turret.turretAngle);
+        telemetry.addData("turret target ticks" , turret.targetTicks);
+        telemetry.addData("turret actual ticks" , turret.turret.getCurrentPosition());
         //These things MUST be at the end of each loop. DO NOT MOVE
         telemetry.update();
+
 
     }
 

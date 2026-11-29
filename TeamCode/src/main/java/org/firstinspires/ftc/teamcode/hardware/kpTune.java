@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.hardware;
 
+import com.bylazar.telemetry.JoinedTelemetry;
+import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -20,10 +22,13 @@ public class kpTune extends OpMode {
     @Override
     public void init() {
         shooter.init(hardwareMap);
+
+        telemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
     }
+
     @Override
     public void loop(){
-        if(gamepad2.dpadRightWasPressed() && incrementIdx < 4){
+        if(gamepad1.dpadRightWasPressed() && incrementIdx < 4){
             incrementIdx++;
         }else if(gamepad1.dpadLeftWasPressed() && incrementIdx > 0){
             incrementIdx--;
@@ -38,7 +43,7 @@ public class kpTune extends OpMode {
         }
 
         if(gamepad1.dpadUpWasPressed()) {kP += currentStep; }
-        if(gamepad1.dpadDownWasPressed()) {kP += currentStep; }
+        if(gamepad1.dpadDownWasPressed()) {kP -= currentStep; }
 
         double feedForward = (kV * goalRPM) + kS;
         double error = goalRPM - shooter.getRPM();
