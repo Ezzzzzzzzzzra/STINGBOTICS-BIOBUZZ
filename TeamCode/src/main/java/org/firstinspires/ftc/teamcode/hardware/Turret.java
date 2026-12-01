@@ -24,10 +24,10 @@ public class Turret {
     public int targetTicks;
 
     Pose targetGoal;
-    public final Pose farGoalRed = new Pose(57.9, 90.2);
-    public final Pose closeGoalRed = new Pose(57.9,	51.3);
-    public final Pose farGoalBlue = new Pose(83.9,	90.2);
-    public final Pose closeGoalBlue = new Pose(83.9, 51.3);
+    public final Pose farGoalRed = new Pose(58.0, 86.85);
+    public final Pose closeGoalRed = new Pose(58.0, 54.65);
+    public final Pose farGoalBlue = new Pose(83.5, 86.85);
+    public final Pose closeGoalBlue = new Pose(83.5, 54.65);
 
     // ---- TUNE THESE ----
     private static final double MOTOR_TICKS_PER_REV = 384.5;  // RPM

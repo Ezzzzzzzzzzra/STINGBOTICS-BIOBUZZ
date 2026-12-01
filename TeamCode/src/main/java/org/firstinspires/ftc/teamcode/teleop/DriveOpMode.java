@@ -8,6 +8,7 @@ import org.firstinspires.ftc.teamcode.hardware.MecanumKinematics;
 import com.pedropathing.drivetrain.Drivetrain;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
@@ -190,6 +191,13 @@ public class DriveOpMode extends OpMode{
         telemetry.addData("turret actual ticks" , turret.turret.getCurrentPosition());
         //These things MUST be at the end of each loop. DO NOT MOVE
         telemetry.update();
+
+        if (currentGamepad1.x && !previousGamepad1.x) {
+            Pose freshPOS = new Pose(65.4902,2.3179,0);
+
+            follower.setPose(freshPOS);
+            follower.hold(freshPOS);
+        }
 
 
     }
