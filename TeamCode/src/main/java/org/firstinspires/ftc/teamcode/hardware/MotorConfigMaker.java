@@ -20,7 +20,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 @Configurable
 public class MotorConfigMaker extends OpMode {
     private Follower follower;
-    public static double MotorVelocity = 0;
+    public static double MotorRPM= 0;
     public static double hood_angle = 0.3;
     public static double pinion_pos = 0.3;
 
@@ -52,7 +52,7 @@ public class MotorConfigMaker extends OpMode {
 
         robot.rightHood.setPosition(hood_angle);
         robot.pinion.setPosition(pinion_pos);
-        shooter.setVelocity(MotorVelocity);
+        shooter.setMotorRPM(MotorRPM);
         if(gamepad1.rightTriggerWasPressed()) {
             if (shitza) {
                 robot.intake.setPower(0);

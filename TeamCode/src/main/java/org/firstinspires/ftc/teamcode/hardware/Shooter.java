@@ -15,7 +15,7 @@ public class Shooter{
     private double encoderPPR = 28;
     private double gearRatio = 1;
 
-    public double kS = 0.065249, kV = 0.000161, kP = 0; //SET WITH TUNED VALUES
+    public double kS = 0.065249, kV = 0.000152, kP = 0.001; //SET WITH TUNED VALUES
 
     public void init(HardwareMap hwMap) {
         m1 = hwMap.get(DcMotorEx.class, "shootLeft");
@@ -38,6 +38,13 @@ public class Shooter{
         this.velocity = velocity;
         m1.setVelocity(velocity);
         m2.setVelocity(velocity);
+    }
+    public void setMotorRPM(double targetRpm){
+        double error = targetRpm - getRPM();
+        double ff = (kV + targetRpm + kS);
+        double fb = error * kP;
+        double power = ff +fb;
+        setPower(power);
     }
     //gets whichever velocity is larger, in case one of them has no encoder
     public double getVelocity() {
