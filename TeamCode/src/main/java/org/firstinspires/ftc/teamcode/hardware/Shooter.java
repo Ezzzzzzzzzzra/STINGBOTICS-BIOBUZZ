@@ -55,7 +55,14 @@ public class Shooter{
         }
         return velocity;
     }
-    public double getRPM(){
+
+    public double[] getBothVelocity() {
+        double velocity1 = m1.getVelocity();
+        double velocity2 = m2.getVelocity();
+
+        return new double[]{velocity1,velocity2};
+    }
+        public double getRPM(){
         return ((getVelocity()/encoderPPR) * 60)/gearRatio;
 
     }
