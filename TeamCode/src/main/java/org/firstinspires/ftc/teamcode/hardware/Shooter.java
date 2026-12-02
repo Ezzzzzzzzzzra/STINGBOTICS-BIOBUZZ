@@ -39,11 +39,16 @@ public class Shooter{
         m1.setVelocity(velocity);
         m2.setVelocity(velocity);
     }
+    public void stopShooter(){
+        m1.setPower(0);
+        m2.setPower(0);
+
+    }
     public void setMotorRPM(double targetRpm){
         double error = targetRpm - getRPM();
         double ff = (kV + targetRpm + kS);
         double fb = error * kP;
-        double power = ff +fb;
+        double power = ff + fb;
         setPower(power);
     }
     //gets whichever velocity is larger, in case one of them has no encoder

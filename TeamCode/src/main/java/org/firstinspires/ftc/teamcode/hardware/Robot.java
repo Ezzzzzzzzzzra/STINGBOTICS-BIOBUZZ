@@ -54,7 +54,7 @@ public class Robot {
 
     IMU imu;
 
-    public static final double[] TURRET_LIMITS = {-162, 150};
+
 
     public final RevHubOrientationOnRobot.LogoFacingDirection logoFacingDirection = RevHubOrientationOnRobot.LogoFacingDirection.LEFT;
     public final RevHubOrientationOnRobot.UsbFacingDirection usbFacingDirection = RevHubOrientationOnRobot.UsbFacingDirection.UP;

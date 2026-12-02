@@ -5,6 +5,7 @@ import static org.firstinspires.ftc.teamcode.hardware.MathFunctions.toInt;
 
 import org.firstinspires.ftc.teamcode.hardware.MecanumKinematics;
 
+import com.pedropathing.api.PoseFactory;
 import com.pedropathing.drivetrain.Drivetrain;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
@@ -38,6 +39,7 @@ public class DriveOpMode extends OpMode{
     Turret turret = new Turret();
 
     private Follower follower;
+    private final PoseFactory p = PoseFactory.degrees();
 
     ElapsedTime timer = new ElapsedTime();
     Gamepad previousGamepad1 = new Gamepad();
@@ -51,9 +53,9 @@ public class DriveOpMode extends OpMode{
     // list of colors and variables
     public enum colors {YELLOW, RED, BLUE, UNKNOWN}
 
-    public enum side {BLUE, RED}
+    public enum team {BLUE, RED, UNKNOWN}
 
-    public side currentSide = side.BLUE;
+    public team currentSide = team.UNKNOWN;
 
     public enum state {
         ON,
@@ -75,13 +77,27 @@ public class DriveOpMode extends OpMode{
     public void init() {
         robot.init(hardwareMap, timer);;
         shooter.init(hardwareMap);
-
-
-
         follower = Constants.create(hardwareMap);
         turret.init(hardwareMap, timer);
 
         telemetry.addLine("Initialized!");
+        telemetry.update();
+
+
+    }
+    @Override
+    public void init_loop(){
+        previousGamepad1.copy(currentGamepad1);
+        currentGamepad1.copy(gamepad1);
+        if (currentGamepad1.xWasPressed()) {
+            currentSide = team.BLUE;
+            follower.setPose(p.of(87.7, 134.25, 180));
+        }else{
+            currentSide = team.RED;
+            follower.setPose(p.of(53.47728013029317,7.231595614057394, 90));
+        }
+        telemetry.addLine("INIT LOOP RUNNING");
+        telemetry.addData("current side",currentSide);
         telemetry.update();
 
 
@@ -102,7 +118,11 @@ public class DriveOpMode extends OpMode{
 
         );
         follower.update();
-        turret.changeTarget(Turret.Alliance.BLUE, follower);
+        if(currentSide == team.BLUE) {
+            turret.changeTarget(Turret.Alliance.BLUE, follower);
+        }else{
+            turret.changeTarget(Turret.Alliance.RED, follower);
+        }
         turret.autoAim(follower);
 
 
@@ -165,6 +185,7 @@ public class DriveOpMode extends OpMode{
                 intakeState = state.OFF;
             }
         }
+        telemetry.addData("team", currentSide);
 
         telemetry.addData("gamepadx", currentGamepad1.left_stick_x);
         telemetry.addData("gamepady", currentGamepad1.left_stick_y);
