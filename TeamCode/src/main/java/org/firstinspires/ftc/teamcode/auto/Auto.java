@@ -52,7 +52,7 @@ public class Auto extends OpMode {
 
     @Override
     public void start() {
-        schedule(autoRoutine());
+        follower.follow(uno());
 
     }
 

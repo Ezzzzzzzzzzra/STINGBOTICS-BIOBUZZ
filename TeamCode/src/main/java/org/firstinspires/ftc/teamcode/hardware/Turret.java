@@ -2,8 +2,6 @@ package org.firstinspires.ftc.teamcode.hardware;
 
 
 
-import static org.firstinspires.ftc.teamcode.hardware.Robot.TURRET_LIMITS;
-
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.ColorSensor;
@@ -18,23 +16,26 @@ import com.qualcomm.robotcore.util.Range;
 public class Turret {
     public DcMotorEx turret;
     ElapsedTime timer;
+
+
     public enum Alliance {BLUE, RED};
 
     public double turretAngle;
     public int targetTicks;
 
+
     Pose targetGoal;
-    public final Pose farGoalRed = new Pose(58.0, 86.85);
-    public final Pose closeGoalRed = new Pose(58.0, 54.65);
-    public final Pose farGoalBlue = new Pose(83.5, 86.85);
-    public final Pose closeGoalBlue = new Pose(83.5, 54.65);
+    public final Pose farGoalRed = new Pose(58., 90);
+    public final Pose closeGoalRed = new Pose(58, 51);
+    public final Pose farGoalBlue = new Pose(84,90 );
+    public final Pose closeGoalBlue = new Pose(84, 51);
 
     // ---- TUNE THESE ----
     private static final double MOTOR_TICKS_PER_REV = 384.5;  // RPM
     private static final double GEAR_RATIO = 4;             // turret gear teeth / motor gear teeth
     private static final double TICKS_PER_TURRET_REV = MOTOR_TICKS_PER_REV * GEAR_RATIO;
-    private static final double MIN_ANGLE = Math.toRadians(TURRET_LIMITS[0]); // Hopefully these are accurate; need to check later -jarif
-    private static final double MAX_ANGLE = Math.toRadians(TURRET_LIMITS[1]); // Hopefully these are accurate; need to check later -jarif
+    private static final double MIN_ANGLE = Math.toRadians(-135); //
+    private static final double MAX_ANGLE = Math.toRadians(225); //
 
     public void init(HardwareMap hardwareMap, ElapsedTime timer) {
         this.timer = timer;
@@ -78,11 +79,9 @@ public class Turret {
             double angleToGoal = Math.atan2(dy, dx);
             turretAngle = angleWrap(angleToGoal - robot.heading());
             turretAngle = Range.clip(turretAngle, MIN_ANGLE, MAX_ANGLE);
-
             targetTicks = (int) ((turretAngle / (2 * Math.PI)) * TICKS_PER_TURRET_REV);
-
             turret.setTargetPosition(targetTicks);
-            turret.setPower(0.3);
+            turret.setPower(0.8);
         }
     }
 }
