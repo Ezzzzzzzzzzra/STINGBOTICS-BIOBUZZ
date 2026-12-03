@@ -15,6 +15,13 @@ public class Shooter{
     private double encoderPPR = 28;
     private double gearRatio = 1;
 
+    public double[][] lookup =  {
+      //  {distance, shootervelocty, aim},
+        //{22.5,,},
+    };
+
+
+
     public double kS = 0.065249, kV = 0.000152, kP = 0.001; //SET WITH TUNED VALUES
 
     public void init(HardwareMap hwMap) {

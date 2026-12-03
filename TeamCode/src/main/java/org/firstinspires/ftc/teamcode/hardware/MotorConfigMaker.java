@@ -15,6 +15,7 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.teleop.DriveOpMode;
 
 @TeleOp
 @Configurable
@@ -35,6 +36,9 @@ public class MotorConfigMaker extends OpMode {
 
     Gamepad previousGamepad2 = new Gamepad();
     Gamepad currentGamepad2 = new Gamepad();
+
+
+
 
     public void init() {
         shooter.init(hardwareMap);
@@ -78,6 +82,17 @@ public class MotorConfigMaker extends OpMode {
                 -gamepad1.right_stick_x
 
         );
+
+        if(gamepad1.square && !previousGamepad1.square ) {
+            robot.intake.setPower(1);
+        }else if (gamepad1.cross && !previousGamepad1.cross){
+                robot.intake.setPower(0);
+            }
+
+
+
+
+
         follower.update();
         telemetry.addLine("----------------");
         telemetry.addData("Current Velocity", shooter.getVelocity());
@@ -90,7 +105,7 @@ public class MotorConfigMaker extends OpMode {
         telemetry.addData("pinion position", robot.pinion.getPosition());
         telemetry.update();
 
-    }
+    }}
 
 
-}
+
