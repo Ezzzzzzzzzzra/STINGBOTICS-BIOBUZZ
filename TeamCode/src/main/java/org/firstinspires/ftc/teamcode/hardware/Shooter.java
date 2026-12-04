@@ -67,6 +67,9 @@ public class Shooter{
         }
         return velocity;
     }
+    public double getLeftVel(){
+        this.velocity
+    }
 
     public double[] getBothVelocity() {
         double velocity1 = m1.getVelocity();

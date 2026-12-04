@@ -95,8 +95,6 @@ public class MotorConfigMaker extends OpMode {
 
         follower.update();
         telemetry.addLine("----------------");
-        telemetry.addData("Current 1 Velocity", shooter.getBothVelocity()[1]);
-        telemetry.addData("Current 2 Velocity", shooter.getBothVelocity()[2]);
         telemetry.addData("Shooter RPM", shooter.getRPM());
         telemetry.addLine("----------------");
         telemetry.addData("Hood" , hood_angle);
