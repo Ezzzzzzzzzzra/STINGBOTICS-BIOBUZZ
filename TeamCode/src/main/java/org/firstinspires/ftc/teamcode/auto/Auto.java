@@ -4,63 +4,129 @@ import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.pedropathing.follower.Follower;
+
+import org.firstinspires.ftc.teamcode.hardware.Robot;
+import org.firstinspires.ftc.teamcode.hardware.Shooter;
+import org.firstinspires.ftc.teamcode.hardware.Turret;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import static com.pedropathing.api.Paths.*;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitUntil;
+
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.pedropathing.paths.Path;
+import com.qualcomm.robotcore.util.ElapsedTime;
+
 @Autonomous
 public class Auto extends OpMode {
     private Follower follower;
+    Robot robot = new Robot();
+    ElapsedTime timer = new ElapsedTime();
+    Shooter shooter = new Shooter();
+    Turret turret = new Turret();
     private final PoseFactory p = PoseFactory.degrees();
-    private final Pose startPose = p.of(30,10, -90);
-    private final Pose pose1 = p.of(30, 58, -90);
-    private final Pose pose2 = p.of(.9593291, 16.6222422, 90);
-    private final Pose pose3 = p.of(89.80283018, 22.535173, 90);
-    private final Pose pose4 = p.of(20.442976, 59.13678, 90);
-    private final Pose controlPose1 = p.of(24.1664570, 48.7232704, 45);
+    private final Pose startPose = p.of(39.87844756185426,7.214013214608336, 90);
+    private final Pose pose1 = p.of(18.55, 46.6, 180);
+    private final Pose pose2 = p.of(15, 46.6, 180);
+    private final Pose pose3 = p.of(18.55, 46.6, 180);
+    private final Pose pose4 = p.of(33.05, 110.31, 90);
+    private final Pose pose5 = p.of(46.91, 118.23, 90);
+    private final Pose pose6 = p.of(46.91, 126.5, 90);
+    private final Pose controlPose1 = p.of(31.81, 48.92, 140);
     private final Pose controlPose2 = p.of(23.6, 24.6991614, 45);
-    private Command autoRoutine() {
+
+        public Command intake(){
+            return sequential(
+                    instant(() -> {
+                        shooter.setMotorRPM(-500);
+                        robot.intake.setPower(0.8);
+                    })
+            );
+        }
+    public Command rampdown(){
         return sequential(
-                follow(follower, uno())
-
-
+                instant(() -> {
+                    robot.ramp.setPosition(0.36);
+                })
         );
     }
-    private Path uno() {
-        return line(startPose, pose1).linear(-90, -90);
+    public Command rampup(){
+        return sequential(
+                instant(() -> {
+                    robot.ramp.setPosition(0.5);
+                })
+        );
+    }
+        public Command shoot(){
+            return sequential(
+                    instant(() -> shooter.setMotorRPM(3400)),
+                    waitMs(400),
+                    instant(() -> robot.intake.setPower(1))
+            );
+        }
+
+        private Command autoRoutine() {
+            return sequential(
+                    follow(follower, uno()),
+                    shoot(),
+                    follow(follower, dos()),
+
+                    follow(follower, tres()),
+                    follow(follower, cuatro())
+            );
+        }
+        private Path uno() {
+            return line(startPose, pose1).linear(startPose,pose1);
+
+
+        }
+        private Path dos(){
+
+            return line(pose1, pose2).linear(pose1, pose2);
+        }
+        private Path tres(){
+
+            return line(pose2, pose3).linear(pose2, pose3);
+        }
+        private Path cuatro(){
+            return curve(pose3, controlPose1, pose4).linear(pose3,pose4);
+        }
+
+        private Path cinco(){
+            return line(pose4,pose5).linear(pose4,pose5);
+        }
+        private Path seis(){
+            return line(pose5, pose6).linear(pose5,pose6);
+        }
+
+        @Override
+        public void init() {
+            Scheduler.reset();
+            follower = Constants.create(hardwareMap);
+            follower.setPose(startPose);
+            follower.update();
+            robot.init(hardwareMap, timer);;
+            shooter.init(hardwareMap);
+            turret.init(hardwareMap, timer);
+        }
+
+        @Override
+        public void start() {
+            robot.ramp.setPosition(1);
+            schedule(autoRoutine());
+        }
+
+        @Override
+        public void loop() {
+            follower.update();
+            Scheduler.execute();
+
+        }
 
     }
-    private Path dos(){
-        return line(pose2, pose3).tangent();
-    }
-    private Path tres(){
-        return curve (pose3, controlPose2, pose4).tangent();
-    }
-
-    @Override
-    public void init() {
-        Scheduler.reset();
-        follower = Constants.create(hardwareMap);
-        follower.setPose(startPose);
-        follower.update();
-    }
-
-    @Override
-    public void start() {
-        follower.follow(uno());
-
-    }
-
-    @Override
-    public void loop() {
-        follower.update();
-        Scheduler.execute();
-
-    }
-
-}

@@ -81,25 +81,33 @@ public class DriveOpMode extends OpMode{
         turret.init(hardwareMap, timer);
         telemetry.addLine("Initialized!");
         telemetry.update();
-        robot.pinion.setPosition(0.9);
+        currentSide = team.RED;
+        follower.setPose(p.of(53.47728013029317,7.231595614057394, 90));
 
     }
     @Override
     public void init_loop(){
         previousGamepad1.copy(currentGamepad1);
         currentGamepad1.copy(gamepad1);
-        if (currentGamepad1.xWasPressed()) {
-            currentSide = team.BLUE;
-            follower.setPose(p.of(87.7, 134.25, 180));
-        }else{
-            currentSide = team.RED;
-            follower.setPose(p.of(53.47728013029317,7.231595614057394, 90));
+        if (currentGamepad1.x && !previousGamepad1.x) {
+            if (currentSide == team.RED) {
+                currentSide = team.BLUE;
+                follower.setPose(p.of(87.7, 134.25, 270));
+            } else {
+                currentSide = team.RED;
+                follower.setPose(p.of(53.47728013029317, 7.231595614057394, 90));
+            }
         }
         telemetry.addLine("INIT LOOP RUNNING");
         telemetry.addData("current side",currentSide);
         telemetry.update();
 
 
+    }
+    public void start(){
+        robot.pinion.setPosition(1);
+        robot.ramp.setPosition(0.61);
+        robot.ballStopper.setPosition(0.425);
     }
     @Override
     public void loop(){
@@ -120,14 +128,20 @@ public class DriveOpMode extends OpMode{
         follower.update();
         if(currentSide == team.BLUE) {
             turret.changeTarget(Turret.Alliance.BLUE, follower);
+            if(currentGamepad1.dpad_down && !previousGamepad1.dpad_down){
+                follower.setPose(p.of(87.7, 134.25, 270));
+            }
         }else{
             turret.changeTarget(Turret.Alliance.RED, follower);
+            if(currentGamepad1.dpad_down && !previousGamepad1.dpad_down){
+                follower.setPose(p.of(53.47728013029317, 7.231595614057394, 90));
+            }
         }
         turret.autoAim(follower);
 
 
         if(shooterState == state.ON){
-            shooter.setMotorRPM(3000);//SET VSLUE
+            shooter.setMotorRPM(3250);//SET VSLUE
         }else if(shooterState == state.REVERSE){
              shooter.setPower(-0.3);
         }else{
@@ -136,10 +150,16 @@ public class DriveOpMode extends OpMode{
 
         if(intakeState == state.ON){
             robot.intake.setPower(1);
+            if(shooterState != state.ON){
+                shooterState = state.REVERSE;
+            }
+
+
         }else if(intakeState == state.REVERSE){
             robot.intake.setPower(-.5);
         }else{
             robot.intake.setPower(0);
+
         }
         // Robot.odometry.update();
         //  pose = Robot.odometry.getPosition();
@@ -163,7 +183,12 @@ public class DriveOpMode extends OpMode{
             detectedColor = colors.UNKNOWN;
 
         }
-
+        if (currentGamepad1.a && !previousGamepad1.a){
+            robot.ramp.setPosition(0.36);
+        }
+        if(currentGamepad1.y && !previousGamepad1.y){
+            robot.ramp.setPosition(0.5);
+        }
 
         if(gamepad1.leftTriggerWasPressed()) {
             shooterState = state.ON;
@@ -176,9 +201,10 @@ public class DriveOpMode extends OpMode{
             }
         if(gamepad1.rightBumperWasReleased()){
             intakeState = state.OFF;
+            shooterState =state.OFF;
         }
         if(gamepad1.rightTriggerWasPressed()) {
-            intakeState = state.ON;
+            intakeState = state.ON; 
         }
         if(gamepad1.rightTriggerWasReleased()){
             intakeState = state.OFF;
@@ -222,7 +248,7 @@ public class DriveOpMode extends OpMode{
         telemetry.update();
 
         if (currentGamepad1.x && !previousGamepad1.x) {
-            Pose freshPOS = new Pose(65.4902,2.3179,0);
+            Pose freshPOS = new Pose(137.4902,2.3179,0);
 
             follower.setPose(freshPOS);
             follower.hold(freshPOS);

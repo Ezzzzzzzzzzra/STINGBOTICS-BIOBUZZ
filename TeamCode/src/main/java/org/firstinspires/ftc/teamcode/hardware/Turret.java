@@ -52,7 +52,16 @@ public class Turret {
         while (angle < -Math.PI) angle += 2 * Math.PI;
         return angle;
     }
-
+    public int degreesToTicks(double degrees){
+        return (int) ((degrees / 360) * TICKS_PER_TURRET_REV);
+    }
+    public void setTargetDegrees(double degrees) {
+        double radians = Math.toRadians(degrees);
+        radians = Range.clip(radians, MIN_ANGLE, MAX_ANGLE);
+        targetTicks = (int) ((radians / (2 * Math.PI)) * TICKS_PER_TURRET_REV);
+        turret.setTargetPosition(targetTicks);
+        turret.setPower(0.8);
+    }
     //Map variables to motors
     public void changeTarget(Turret.Alliance color, Follower follower) {
         Pose robotPose = follower.pose();

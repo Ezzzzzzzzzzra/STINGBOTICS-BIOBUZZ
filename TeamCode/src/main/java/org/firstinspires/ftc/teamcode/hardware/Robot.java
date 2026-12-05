@@ -31,7 +31,7 @@ public class Robot {
 
     public Servo cameraTilt;
 
-    public Servo rampAngle;
+    public Servo ramp;
     public ColorSensor achintaSensor;
     public DcMotorEx shootLeft;
     public DcMotorEx shootRight;
@@ -106,7 +106,7 @@ public class Robot {
         cameraTilt = hardwareMap.get(Servo.class, "cameraTilt");
 
         intake = hardwareMap.get(DcMotor.class, "intake");
-        //rampAngle = hardwareMap.get(Servo.class, "ramp");
+        ramp = hardwareMap.get(Servo.class, "rampAngle");
 
         pinion = hardwareMap.get(Servo.class, "pinion");
         camera = hardwareMap.get(WebcamName.class, "Webcam 1");
@@ -140,6 +140,7 @@ public class Robot {
         leftHood.setDirection(Servo.Direction.REVERSE);
         rightHood.setDirection(Servo.Direction.FORWARD);
         pinion.setDirection(Servo.Direction.FORWARD);
+        ramp.setDirection(Servo.Direction.REVERSE);
 
 
 
