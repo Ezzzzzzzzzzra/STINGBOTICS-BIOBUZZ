@@ -25,6 +25,7 @@ public class Robot {
     public Servo leftHood;
 
     public Servo rightHood;
+    public Servo ballStopper;
 
     public Servo pinion;
 
@@ -119,6 +120,8 @@ public class Robot {
 
         shootLeft = hardwareMap.get(DcMotorEx.class, "shootLeft");
         shootRight = hardwareMap.get(DcMotorEx.class, "shootRight");
+
+        ballStopper = hardwareMap.get(Servo.class, "ballStopper");
 
 
         driveMotors = new DcMotor[]{frontLeft, frontRight, backLeft, backRight};

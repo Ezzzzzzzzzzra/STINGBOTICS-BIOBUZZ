@@ -22,10 +22,12 @@ import org.firstinspires.ftc.teamcode.teleop.DriveOpMode;
 public class MotorConfigMaker extends OpMode {
     private Follower follower;
     public static double MotorRPM= 0;
-    public static double hood_angle = 0.3;
-    public static double pinion_pos = 0.3;
+    public static double hood_angle = 0.65;
+    public static double pinion_pos = 0.8;
+    public static double stopper_pos = 0.5;
 
     boolean shitza = false;
+    boolean shooterRunning = false;
 
     Shooter shooter = new Shooter();
     Robot robot = new Robot();
@@ -56,7 +58,8 @@ public class MotorConfigMaker extends OpMode {
 
         robot.rightHood.setPosition(hood_angle);
         robot.pinion.setPosition(pinion_pos);
-        shooter.setMotorRPM(MotorRPM);
+        robot.ballStopper.setPosition(stopper_pos);
+
         if(gamepad1.rightTriggerWasPressed()) {
             if (shitza) {
                 robot.intake.setPower(0);
@@ -74,6 +77,19 @@ public class MotorConfigMaker extends OpMode {
                     robot.intake.setPower(-1);
                     shitza = true;
                 }
+            }
+            if(gamepad1.b && !previousGamepad1.b){
+                shooterRunning = !shooterRunning;
+            }
+            if(gamepad1.aWasPressed()){
+                shooterRunning = false;
+                shooter.stopShooter();
+            }
+
+            if (shooterRunning) {
+                shooter.setMotorRPM(MotorRPM);
+            } else {
+                shooter.stopShooter();
             }
         ManualDrive.driveOrHold(
                 follower,

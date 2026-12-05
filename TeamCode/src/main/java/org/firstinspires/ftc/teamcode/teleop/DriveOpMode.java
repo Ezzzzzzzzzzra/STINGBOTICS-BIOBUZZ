@@ -79,10 +79,9 @@ public class DriveOpMode extends OpMode{
         shooter.init(hardwareMap);
         follower = Constants.create(hardwareMap);
         turret.init(hardwareMap, timer);
-
         telemetry.addLine("Initialized!");
         telemetry.update();
-
+        robot.pinion.setPosition(0.9);
 
     }
     @Override
@@ -128,11 +127,11 @@ public class DriveOpMode extends OpMode{
 
 
         if(shooterState == state.ON){
-            shooter.setPower(-.8);
+            shooter.setMotorRPM(3000);//SET VSLUE
         }else if(shooterState == state.REVERSE){
-             shooter.setPower(.8);
+             shooter.setPower(-0.3);
         }else{
-            shooter.setPower(0);
+            shooter.stopShooter();
         }
 
         if(intakeState == state.ON){
@@ -165,31 +164,38 @@ public class DriveOpMode extends OpMode{
 
         }
 
-        if (currentGamepad1.b && !previousGamepad1.b) {
-            if (shooterState != state.REVERSE) {
-                shooterState = state.REVERSE;
-            } else {
-                shooterState = state.OFF;
-            }
+
+        if(gamepad1.leftTriggerWasPressed()) {
+            shooterState = state.ON;
         }
-        if (currentGamepad1.y && !previousGamepad1.y){
-            if(intakeState != state.REVERSE){
-                intakeState = state.REVERSE;
-            }else{
-                intakeState = state.OFF;
-            }
+        if(gamepad1.leftTriggerWasReleased()){
+            shooterState = state.OFF;
         }
-        if(currentGamepad1.a &&!previousGamepad1.a){
-            if (intakeState != state.ON){
-                intakeState = state.ON;
-            }else{
-                intakeState = state.OFF;
+        if(gamepad1.leftBumperWasPressed()){
+            shooterState = state.REVERSE;
             }
+        if(gamepad1.rightBumperWasReleased()){
+            intakeState = state.OFF;
         }
+        if(gamepad1.rightTriggerWasPressed()) {
+            intakeState = state.ON;
+        }
+        if(gamepad1.rightTriggerWasReleased()){
+            intakeState = state.OFF;
+        }
+        if(gamepad1.rightBumperWasPressed()){
+            intakeState = state.REVERSE;
+        }
+        if(gamepad1.rightBumperWasReleased()){
+            intakeState = state.OFF;
+        }
+
         telemetry.addData("team", currentSide);
 
         telemetry.addData("gamepadx", currentGamepad1.left_stick_x);
         telemetry.addData("gamepady", currentGamepad1.left_stick_y);
+
+
         // Sets power levels
         // Works because each index corresponds with the same wheel in both array
 
@@ -208,6 +214,7 @@ public class DriveOpMode extends OpMode{
         telemetry.addData("robot x" , follower.pose().x());
         telemetry.addData("robot y" , follower.pose().y());
         telemetry.addData("heading" , follower.pose().heading());
+        telemetry.addData("shooterRPM", shooter.getRPM());
         telemetry.addData("turret angle" , turret.turretAngle);
         telemetry.addData("turret target ticks" , turret.targetTicks);
         telemetry.addData("turret actual ticks" , turret.turret.getCurrentPosition());
@@ -220,6 +227,8 @@ public class DriveOpMode extends OpMode{
             follower.setPose(freshPOS);
             follower.hold(freshPOS);
         }
+
+
 
 
     }

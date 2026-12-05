@@ -16,8 +16,8 @@ public class Shooter{
     private double gearRatio = 1;
 
     public double[][] lookup =  {
-      //  {distance, shootervelocty, aim},
-        //{22.5,,},
+      //  {distance, shooterRPM, aim},
+        {22.5,1,1},
     };
 
 
@@ -53,7 +53,7 @@ public class Shooter{
     }
     public void setMotorRPM(double targetRpm){
         double error = targetRpm - getRPM();
-        double ff = (kV + targetRpm + kS);
+        double ff = (kV * targetRpm + kS);
         double fb = error * kP;
         double power = ff + fb;
         setPower(power);
@@ -67,9 +67,7 @@ public class Shooter{
         }
         return velocity;
     }
-    public double getLeftVel(){
-        this.velocity
-    }
+
 
     public double[] getBothVelocity() {
         double velocity1 = m1.getVelocity();
