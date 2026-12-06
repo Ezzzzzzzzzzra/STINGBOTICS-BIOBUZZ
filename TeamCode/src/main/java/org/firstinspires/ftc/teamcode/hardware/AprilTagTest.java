@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
-@TeleOp(name = "AprilTag Test", group = "Test")
+//@TeleOp(name = "AprilTag Test", group = "Test")
 public class AprilTagTest extends LinearOpMode {
 
     private final AprilTag tags = new AprilTag(hardwareMap, telemetry);

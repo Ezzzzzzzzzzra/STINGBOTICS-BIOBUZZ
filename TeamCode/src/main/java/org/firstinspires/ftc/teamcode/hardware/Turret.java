@@ -86,8 +86,14 @@ public class Turret {
             double dx = targetGoal.x() - robot.x();
             double dy = targetGoal.y()- robot.y();
             double angleToGoal = Math.atan2(dy, dx);
-            turretAngle = angleWrap(angleToGoal - robot.heading());
+            double turretAngle = angleToGoal - robot.heading();
+            // Normalize turretAngle into turret's full 360° operational range [MIN_ANGLE, MIN_ANGLE + 2*PI]
+            while (turretAngle < MIN_ANGLE) turretAngle += 2 * Math.PI;
+            while (turretAngle > MIN_ANGLE + 2 * Math.PI) turretAngle -= 2 * Math.PI;
+
             turretAngle = Range.clip(turretAngle, MIN_ANGLE, MAX_ANGLE);
+
+            this.turretAngle = turretAngle;
             targetTicks = (int) ((turretAngle / (2 * Math.PI)) * TICKS_PER_TURRET_REV);
             turret.setTargetPosition(targetTicks);
             turret.setPower(0.8);

@@ -15,9 +15,8 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.teleop.DriveOpMode;
 
-@TeleOp
+//@TeleOp
 @Configurable
 public class MotorConfigMaker extends OpMode {
     private Follower follower;
@@ -26,6 +25,7 @@ public class MotorConfigMaker extends OpMode {
     public static double pinion_pos = 1;
     public static double stopper_pos = 0.425;
     public static double ramp_pos = 0.5;
+
 
     boolean shitza = false;
     boolean shooterRunning = false;
@@ -119,6 +119,7 @@ public class MotorConfigMaker extends OpMode {
         telemetry.addData("righthood pos", robot.rightHood.getPosition());
         telemetry.addData("lefthood pos", robot.leftHood.getPosition());
         telemetry.addData("pinion position", robot.pinion.getPosition());
+        telemetry.addData("camara tilt" , robot.cameraTilt.getPosition());
         telemetry.update();
 
     }}

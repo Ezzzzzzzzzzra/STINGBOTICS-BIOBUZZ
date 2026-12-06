@@ -22,7 +22,7 @@ public class Shooter{
 
 
 
-    public double kS = 0.065249, kV = 0.000152, kP = 0.001; //SET WITH TUNED VALUES
+    public double kS = 0.065250, kV = 0.000136, kP = 0.001; //SET WITH TUNED VALUES
 
     public void init(HardwareMap hwMap) {
         m1 = hwMap.get(DcMotorEx.class, "shootLeft");

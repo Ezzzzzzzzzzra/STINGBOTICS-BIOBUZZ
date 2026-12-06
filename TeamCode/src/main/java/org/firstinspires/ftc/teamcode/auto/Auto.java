@@ -43,12 +43,14 @@ public class Auto extends OpMode {
 
         public Command intake(){
             return sequential(
-                    instant(() -> {
-                        shooter.setMotorRPM(-500);
-                        robot.intake.setPower(0.8);
-                    })
+                    instant (() -> shooter.setMotorRPM(-500)),
+                    instant (() -> robot.intake.setPower(1)),
+                    waitMs(6000),
+                    instant (() -> shooter.stopShooter()),
+                    instant (() -> robot.intake.setPower(0))
             );
         }
+
     public Command rampdown(){
         return sequential(
                 instant(() -> {
@@ -65,16 +67,23 @@ public class Auto extends OpMode {
     }
         public Command shoot(){
             return sequential(
-                    instant(() -> shooter.setMotorRPM(3400)),
+                    instant(() -> {
+                    shooter.setMotorRPM(3120);
+
+                    }),
                     waitMs(400),
-                    instant(() -> robot.intake.setPower(1))
+                    instant(() -> robot.intake.setPower(1)),
+                    waitMs(7000),
+                    instant(()-> shooter.stopShooter()),
+                    instant(()-> robot.intake.setPower(0))
             );
         }
 
         private Command autoRoutine() {
             return sequential(
-                    follow(follower, uno()),
                     shoot(),
+                    follow(follower, uno()),
+                    intake(),
                     follow(follower, dos()),
 
                     follow(follower, tres()),
@@ -119,6 +128,8 @@ public class Auto extends OpMode {
         @Override
         public void start() {
             robot.ramp.setPosition(1);
+            robot.ballStopper.setPosition(0.42);
+            robot.hood.setPosition(0.5);
             schedule(autoRoutine());
         }
 
