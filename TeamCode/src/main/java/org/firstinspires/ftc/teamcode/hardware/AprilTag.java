@@ -6,7 +6,12 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.GainControl;
+import org.firstinspires.ftc.robotcore.external.matrices.VectorF;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.robotcore.external.navigation.Quaternion;
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterMemberMetadata;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterMetadata;
+import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -55,10 +60,16 @@ public class AprilTag {
     private final Position cameraPosition = new Position(DistanceUnit.MM,
             136.73, 140.81, 330, 0);
     private YawPitchRollAngles cameraOrientation = new YawPitchRollAngles(AngleUnit.DEGREES,
-            0, -60, 90, 0);
+            0, , 90, 0);
 
     private static final double MAX_ABS_ROLL_DEG = 90.0;
     private static final double MIN_PERCENT_FOUND = 50.0;
+
+
+    // constructor
+    public AprilTag(HardwareMap hardwareMap, Telemetry telemetry) {
+        init(hardwareMap, telemetry);
+    }
 
 
     public void init(HardwareMap hardwareMap, Telemetry telemetry) {
@@ -69,8 +80,8 @@ public class AprilTag {
                 .setDrawTagOutline(true)
                 .setDrawAxes(true)
                 .setDrawCubeProjection(true)
-                .setOutputUnits(DistanceUnit.CM, AngleUnit.DEGREES)
                 .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
+                .setTagLibrary(upCellLibrary())
                 .setCameraPose(cameraPosition, cameraOrientation)
                 .build();
 
@@ -80,6 +91,36 @@ public class AprilTag {
         builder.addProcessor(aprilTagProcessor);
 
         visionPortal = builder.build();
+    }
+
+    // Quaternions for each CELL when it is UP (manual TU12 section 9.6, worked out by hand)
+    private static final Quaternion SCORING_UP  = new Quaternion(0f, 0f, -0.2588f, 0.9659f, 0);
+    private static final Quaternion AUDIENCE_UP = new Quaternion(0.9659f, -0.2588f, 0f, 0f, 0);
+
+    // The 4 tags of one CELL, offset from the center of the opening (same numbers as the SDK)
+    private static ArrayList<AprilTagClusterMemberMetadata> cellTags(int firstId) {
+        float y = 7.1874f, z = -5.622f;
+        double size = 3.25;
+        ArrayList<AprilTagClusterMemberMetadata> m = new ArrayList<>();
+        m.add(new AprilTagClusterMemberMetadata(firstId,     new VectorF(-6.50f, y, z), size));
+        m.add(new AprilTagClusterMemberMetadata(firstId + 1, new VectorF(-2.75f, y, z), size));
+        m.add(new AprilTagClusterMemberMetadata(firstId + 2, new VectorF( 2.75f, y, z), size));
+        m.add(new AprilTagClusterMemberMetadata(firstId + 3, new VectorF( 6.50f, y, z), size));
+        return m;
+    }
+
+    private static AprilTagClusterMetadata cell(int firstId, String name, float x, float y, Quaternion q) {
+        return new AprilTagClusterMetadata(cellTags(firstId), name, name,
+                new VectorF(x, y, 58.37f), DistanceUnit.INCH, q);
+    }
+
+    public static AprilTagLibrary upCellLibrary() {
+        return new AprilTagLibrary.Builder()
+                .addCluster(cell(30, "RED SCORING",   58.0f, 87.21f, SCORING_UP))
+                .addCluster(cell(34, "RED AUDIENCE",  58.0f, 54.29f, AUDIENCE_UP))
+                .addCluster(cell(38, "BLUE AUDIENCE", 83.5f, 54.29f, AUDIENCE_UP))
+                .addCluster(cell(42, "BLUE SCORING",  83.5f, 87.21f, SCORING_UP))
+                .build();
     }
 
     public void update() {
@@ -118,9 +159,18 @@ public class AprilTag {
             return;
         }
         telemetry.addLine(String.format("CELL %s (%.0f%% of tags)", c.metadata.name, c.percentClusterFound));
-        telemetry.addLine(String.format("Range %.1f  in Bearing %.1f deg  Yaw n%.1f deg", c.ftcPose.range, c.ftcPose.bearing, c.ftcPose.yaw));
+        telemetry.addLine(String.format("Range %.1f  in Bearing %.1f deg  Yaw %.1f deg", c.ftcPose.range, c.ftcPose.bearing, c.ftcPose.yaw));
         telemetry.addLine(String.format("Roll %.1f deg (|roll| <90 = scorable)",
                 c.ftcPose.roll));
+    }
+
+    public Pose3D correctRobotPosition() {
+        for (AprilTagDetection d : aprilTagProcessor.getDetections()) {
+            if (d instanceof AprilTagClusterDetection && d.robotPose != null) {
+                return d.robotPose;
+            }
+        }
+        return null;
     }
 
     public boolean setManualExposure(int exposureMS, int gain) {
@@ -150,5 +200,5 @@ public class AprilTag {
         public void stop() {
             if (visionPortal != null) visionPortal.close();
         }
-    }
+
 

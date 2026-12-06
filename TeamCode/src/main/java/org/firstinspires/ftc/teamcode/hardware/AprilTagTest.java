@@ -8,7 +8,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 @TeleOp(name = "AprilTag Test", group = "Test")
 public class AprilTagTest extends LinearOpMode {
 
-    private final AprilTag tags = new AprilTag();
+    private final AprilTag tags = new AprilTag(hardwareMap, telemetry);
     private static final boolean IS_RED_ALLIANCE = true; // change for blue
 
     @Override
