@@ -60,7 +60,7 @@ public class AprilTag {
     private final Position cameraPosition = new Position(DistanceUnit.MM,
             136.73, 140.81, 330, 0);
     private YawPitchRollAngles cameraOrientation = new YawPitchRollAngles(AngleUnit.DEGREES,
-            0, , 90, 0);
+            0, , 90, 0);//add pich based on servo
 
     private static final double MAX_ABS_ROLL_DEG = 90.0;
     private static final double MIN_PERCENT_FOUND = 50.0;
