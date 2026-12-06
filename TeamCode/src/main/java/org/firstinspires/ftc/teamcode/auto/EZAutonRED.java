@@ -91,6 +91,7 @@ public class EZAutonRED extends OpMode {
                 follow(follower, cuatro()),
                 follow(follower, cinco()),
                 follow(follower, seis())
+
         );
     }
     private Path uno() {
@@ -107,7 +108,7 @@ public class EZAutonRED extends OpMode {
         return line(pose2, pose3).linear(pose2, pose3);
     }
     private Path cuatro(){
-        return curve(pose3, pose4).linear(pose3,pose4);
+        return line(pose3, pose4).linear(pose3,pose4);
     }
 
     private Path cinco(){
@@ -134,7 +135,7 @@ public class EZAutonRED extends OpMode {
         robot.ballStopper.setPosition(0.42);
         robot.pinion.setPosition(1);
         robot.hood.setPosition(0.5);
-        turret.setTargetDegrees(125);
+        turret.setTargetDegrees(-225);
         schedule(autoRoutine());
     }
 

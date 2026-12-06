@@ -129,15 +129,23 @@ public class DriveOpMode extends OpMode{
         follower.update();
         if(currentSide == team.BLUE) {
             turret.changeTarget(Turret.Alliance.BLUE, follower);
-            if(currentGamepad1.dpad_down && !previousGamepad1.dpad_down){
-                follower.setPose(p.of(134, 104.6, 180));
-            }
         }else {
             turret.changeTarget(Turret.Alliance.RED, follower);
-            if (currentGamepad1.dpad_down && !previousGamepad1.dpad_down) {
-                follower.setPose(p.of(7.3, 37, 0));
+        }
+        if(currentGamepad1.dpad_down && !previousGamepad1.dpad_down){
+            if(currentSide == team.BLUE){
+                Pose freshPOS = p.of(134, 104.6, 180);
+
+                follower.setPose(freshPOS);
+                follower.hold(freshPOS);
+            }else{
+                Pose freshPOS = p.of(7.3, 37, 0);
+
+                follower.setPose(freshPOS);
+                follower.hold(freshPOS);
 
             }
+
         }
         if (currentGamepad1.dpad_up && !previousGamepad1.dpad_up){
             if (pollenState == state.ON){
@@ -280,13 +288,6 @@ public class DriveOpMode extends OpMode{
         telemetry.addData("turret actual ticks" , turret.turret.getCurrentPosition());
         //These things MUST be at the end of each loop. DO NOT MOVE
         telemetry.update();
-
-        if (currentGamepad1.x && !previousGamepad1.x) {
-            Pose freshPOS = new Pose(137.4902,2.3179,0);
-
-            follower.setPose(freshPOS);
-            follower.hold(freshPOS);
-        }
 
     }
 
