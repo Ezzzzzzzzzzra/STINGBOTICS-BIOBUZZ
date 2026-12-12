@@ -159,19 +159,23 @@ AprilTag {
             telemetry.addLine("No scorable CELL in view");
             return;
         }
-        telemetry.addLine(String.format("CELL %s (%.0f%% of tags)", c.metadata.name, c.percentClusterFound));
+        telemetry.addLine(String.format("CELL %s (%d%% of tags)", c.metadata.name, c.percentClusterFound));
         telemetry.addLine(String.format("Range %.1f  in Bearing %.1f deg  Yaw %.1f deg", c.ftcPose.range, c.ftcPose.bearing, c.ftcPose.yaw));
         telemetry.addLine(String.format("Roll %.1f deg (|roll| <90 = scorable)",
                 c.ftcPose.roll));
     }
 
     public Pose3D correctRobotPosition() {
-        for (AprilTagDetection d : aprilTagProcessor.getDetections()) {
-            if (d instanceof AprilTagClusterDetection && d.robotPose != null) {
-                return d.robotPose;
-            }
+        AprilTagClusterDetection best = null;
+        for (AprilTagDetection d : detectedTags) {
+            if (!(d instanceof AprilTagClusterDetection)) continue;
+            AprilTagClusterDetection c = (AprilTagClusterDetection) d;
+            if (c.ftcPose == null || c.robotPose == null) continue;
+            if (Math.abs(c.ftcPose.roll) >= MAX_ABS_ROLL_DEG) continue;
+            if (c.percentClusterFound < MIN_PERCENT_FOUND) continue;
+            if (best == null || c.ftcPose.range < best.ftcPose.range) best = c;
         }
-        return null;
+        return best == null ? null : best.robotPose;
     }
 
     public boolean setManualExposure(int exposureMS, int gain) {
