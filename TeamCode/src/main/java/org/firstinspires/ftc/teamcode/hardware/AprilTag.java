@@ -27,7 +27,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-public class AprilTag {
+public class
+AprilTag {
     public AprilTagProcessor aprilTagProcessor;
     public VisionPortal visionPortal;
     public List<AprilTagDetection> detectedTags = new ArrayList<>();
@@ -60,7 +61,7 @@ public class AprilTag {
     private final Position cameraPosition = new Position(DistanceUnit.MM,
             136.73, 140.81, 330, 0);
     private YawPitchRollAngles cameraOrientation = new YawPitchRollAngles(AngleUnit.DEGREES,
-            0, -90, 0, 0);
+            0, 30, 90, 0);
 
     private static final double MAX_ABS_ROLL_DEG = 90.0;
     private static final double MIN_PERCENT_FOUND = 50.0;
