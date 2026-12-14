@@ -16,16 +16,17 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-//@TeleOp
+@TeleOp
 @Configurable
 public class MotorConfigMaker extends OpMode {
     private Follower follower;
     public static double MotorRPM= 0;
+    /*
     public static double hood_angle = 0.65;
     public static double pinion_pos = 1;
     public static double stopper_pos = 0.425;
-    public static double ramp_pos = 0.5;
-
+    public static double ramp_pos = 0.5; */
+    public static double camera_pos;
 
     boolean shitza = false;
     boolean shooterRunning = false;
@@ -57,10 +58,11 @@ public class MotorConfigMaker extends OpMode {
         previousGamepad2.copy(currentGamepad2);
         currentGamepad2.copy(gamepad2);
 
-        robot.rightHood.setPosition(hood_angle);
+        /*robot.rightHood.setPosition(hood_angle);
         robot.pinion.setPosition(pinion_pos);
         robot.ballStopper.setPosition(stopper_pos);
-        robot.ramp.setPosition(ramp_pos);
+        robot.ramp.setPosition(ramp_pos);*/
+        robot.cameraTilt.setPosition(camera_pos);
         if(gamepad1.rightTriggerWasPressed()) {
             if (shitza) {
                 robot.intake.setPower(0);
@@ -114,7 +116,7 @@ public class MotorConfigMaker extends OpMode {
         telemetry.addLine("----------------");
         telemetry.addData("Shooter RPM", shooter.getRPM());
         telemetry.addLine("----------------");
-        telemetry.addData("Hood" , hood_angle);
+       // telemetry.addData("Hood" , hood_angle);
         //telemetry.addData("leftHood pos", robot.leftHood.getPosition());
         telemetry.addData("righthood pos", robot.rightHood.getPosition());
         telemetry.addData("lefthood pos", robot.leftHood.getPosition());
