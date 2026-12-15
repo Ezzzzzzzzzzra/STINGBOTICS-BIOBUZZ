@@ -24,8 +24,8 @@ public class MotorConfigMaker extends OpMode {
     /*
     public static double hood_angle = 0.65;
     public static double pinion_pos = 1;
-    public static double stopper_pos = 0.425;
-    public static double ramp_pos = 0.5; */
+    public static double stopper_pos = 0.425;*/
+    public static double ramp_pos = 0.5;
     public static double camera_pos;
 
     boolean shitza = false;
@@ -62,7 +62,9 @@ public class MotorConfigMaker extends OpMode {
         robot.pinion.setPosition(pinion_pos);
         robot.ballStopper.setPosition(stopper_pos);
         robot.ramp.setPosition(ramp_pos);*/
+
         robot.cameraTilt.setPosition(camera_pos);
+
         if(gamepad1.rightTriggerWasPressed()) {
             if (shitza) {
                 robot.intake.setPower(0);
@@ -94,13 +96,13 @@ public class MotorConfigMaker extends OpMode {
             } else {
                 shooter.stopShooter();
             }
-        ManualDrive.driveOrHold(
+        /*ManualDrive.driveOrHold(
                 follower,
                 -gamepad1.left_stick_y,
                 -gamepad1.left_stick_x,
                 -gamepad1.right_stick_x
 
-        );
+        );*/
 
         if(gamepad1.square && !previousGamepad1.square ) {
             robot.intake.setPower(1);
@@ -115,6 +117,7 @@ public class MotorConfigMaker extends OpMode {
         follower.update();
         telemetry.addLine("----------------");
         telemetry.addData("Shooter RPM", shooter.getRPM());
+        telemetry.addData("Camara Position" , robot.cameraTilt.getPosition());
         telemetry.addLine("----------------");
        // telemetry.addData("Hood" , hood_angle);
         //telemetry.addData("leftHood pos", robot.leftHood.getPosition());
@@ -122,6 +125,7 @@ public class MotorConfigMaker extends OpMode {
         telemetry.addData("lefthood pos", robot.leftHood.getPosition());
         telemetry.addData("pinion position", robot.pinion.getPosition());
         telemetry.addData("camara tilt" , robot.cameraTilt.getPosition());
+
         telemetry.update();
 
     }}

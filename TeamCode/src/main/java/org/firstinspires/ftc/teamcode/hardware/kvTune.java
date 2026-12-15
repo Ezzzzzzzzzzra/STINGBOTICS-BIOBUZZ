@@ -3,11 +3,11 @@ package org.firstinspires.ftc.teamcode.hardware;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-//@TeleOp
+@TeleOp
 public class kvTune extends OpMode {
     Shooter shooter = new Shooter();
-    public static double kV = 0.000164;
-    public double kS =  0.06525; //SET WITH TUNED VALUE
+    public static double kV = 0;
+    public double kS = 0; //SET WITH TUNED VALUE
 
     public double goalRPM = 3200; //SHOULD BE GREATEST EXPECTED RPM
 

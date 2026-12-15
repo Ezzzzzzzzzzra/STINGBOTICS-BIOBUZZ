@@ -3,6 +3,9 @@ package org.firstinspires.ftc.teamcode.teleop;
 // Import FTC classes
 import static org.firstinspires.ftc.teamcode.hardware.MathFunctions.toInt;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.teamcode.hardware.AprilTag;
 import org.firstinspires.ftc.teamcode.hardware.MecanumKinematics;
 
 import com.pedropathing.api.PoseFactory;
@@ -35,6 +38,8 @@ public class DriveOpMode extends OpMode{
     Robot robot = new Robot();
 
     Shooter shooter = new Shooter();
+
+    boolean exposureSet = false;
 
     Turret turret = new Turret();
 
@@ -70,6 +75,8 @@ public class DriveOpMode extends OpMode{
     state intakeState = state.OFF;
     state aimState = state.ON;
 
+    AprilTag tags;
+
     state pollenState = state.ON;
     public double blueVal;
     public double greenVal;
@@ -80,11 +87,13 @@ public class DriveOpMode extends OpMode{
     public void init() {
         robot.init(hardwareMap, timer);;
         shooter.init(hardwareMap);
+        tags = new AprilTag(hardwareMap, telemetry);
         follower = Constants.create(hardwareMap);
         turret.init(hardwareMap, timer);
         telemetry.addLine("Initialized!");
         telemetry.update();
         follower.setPose(p.of(53.47728013029317,7.231595614057394, 90));
+        robot.cameraTilt.setPosition(0.9);
 
     }
     @Override
@@ -107,7 +116,7 @@ public class DriveOpMode extends OpMode{
 
     }
     public void start(){
-        robot.ramp.setPosition(0.6);
+        robot.ramp.setPosition(0.55);
         aimState = state.ON;
     }
     @Override
@@ -116,6 +125,10 @@ public class DriveOpMode extends OpMode{
         currentGamepad1.copy(gamepad1);
         previousGamepad2.copy(currentGamepad2);
         currentGamepad2.copy(gamepad2);
+
+
+        tags.update();
+        Pose3D tagPose = tags.correctRobotPosition();
 
 
         //driving controls
@@ -199,6 +212,17 @@ public class DriveOpMode extends OpMode{
         }
         // Robot.odometry.update();
         //  pose = Robot.odometry.getPosition();
+        if (!exposureSet) exposureSet = tags.setManualExposure(6, 250);
+
+        if (tagPose != null && currentGamepad1.dpad_right && !previousGamepad1.dpad_right){
+            double tagX = tagPose.getPosition().x;
+            double tagY = tagPose.getPosition().y;
+            double heading = Math.toDegrees(follower.pose().heading());
+            Pose corrected = p.of(tagX, tagY, heading);
+            follower.setPose(corrected);
+            follower.hold(corrected);
+            telemetry.addLine(" odomtry corrected from April tag");
+        }
         redVal = robot.achintaSensor.red()+0.0000000000000001;
         blueVal = robot.achintaSensor.blue()/redVal;
         greenVal = robot.achintaSensor.green()/redVal;
@@ -220,10 +244,10 @@ public class DriveOpMode extends OpMode{
 
         }
         if (currentGamepad1.a && !previousGamepad1.a){
-            robot.ramp.setPosition(0.5);
+            robot.ramp.setPosition(0.55);
         }
         if(currentGamepad1.y && !previousGamepad1.y){
-            robot.ramp.setPosition(0.6);
+            robot.ramp.setPosition(0.612);
         }
 
         if(gamepad1.leftTriggerWasPressed()) {
@@ -287,13 +311,23 @@ public class DriveOpMode extends OpMode{
         telemetry.addData("turret target ticks" , turret.targetTicks);
         telemetry.addData("turret actual ticks" , turret.turret.getCurrentPosition());
         //These things MUST be at the end of each loop. DO NOT MOVE
+        telemetry.addLine("---------------------------");
+        if (tagPose != null) {
+            telemetry.addLine("Tag: VISIBLE");
+            telemetry.addData("Tag X", tagPose.getPosition().x);
+            telemetry.addData("Tag Y", tagPose.getPosition().y);
+        } else {
+            telemetry.addLine("Tag: not visible");
+        }
         telemetry.update();
 
     }
 
     @Override
     public void stop() {
+        tags.stop();
         super.stop();
+
     }
 }
 

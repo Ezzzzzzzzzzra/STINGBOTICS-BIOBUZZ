@@ -5,7 +5,7 @@ import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-//@TeleOp
+@TeleOp
 public class kpTune extends OpMode {
     Shooter shooter = new Shooter();
     public static double kP = 0.0014;

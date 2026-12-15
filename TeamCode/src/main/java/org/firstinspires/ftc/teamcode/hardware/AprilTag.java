@@ -61,7 +61,7 @@ AprilTag {
     private final Position cameraPosition = new Position(DistanceUnit.MM,
             136.73, 140.81, 164.6, 0);
     private YawPitchRollAngles cameraOrientation = new YawPitchRollAngles(AngleUnit.DEGREES,
-            0, -30, 90, 0);
+            0, -53, 90, 0);
 
     private static final double MAX_ABS_ROLL_DEG = 90.0;
     private static final double MIN_PERCENT_FOUND = 50.0;

@@ -1,16 +1,18 @@
 package org.firstinspires.ftc.teamcode.hardware;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-//@TeleOp
+@TeleOp
+@Configurable
 public class ksTune extends OpMode {
     Shooter shooter = new Shooter();
 
     public static double kS = 0;
 
     double[] increments = {0.000001, 0.00001, 0.0001, 0.001, 0.01};
-    int incrementIdx = 4;
+    int incrementIdx = 0;
 
     @Override
     public void init(){
