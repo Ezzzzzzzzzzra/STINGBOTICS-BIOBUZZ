@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 public class ksTune extends OpMode {
     Shooter shooter = new Shooter();
 
-    public static double kS = 0;
+    public static double kS = 0.065216;
 
     double[] increments = {0.000001, 0.00001, 0.0001, 0.001, 0.01};
     int incrementIdx = 0;

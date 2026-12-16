@@ -8,16 +8,16 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 @TeleOp
 public class kpTune extends OpMode {
     Shooter shooter = new Shooter();
-    public static double kP = 0.0014;
-    public double kS = 0.065250; //SET WITH TUNED VALUE
-    public double kV = 0.000136; //SET WITH TUNED VALUE
+    public static double kP = 0.001702;
+    public double kS = 0.065216; //SET WITH TUNED VALUE
+    public double kV = 0.000184; //SET WITH TUNED VALUE
     public double goalRPM = 3200; /*SHOULD BE GREATEST EXPECTED RPM
     FOR EXAMPLE SHOOTING LARGE BALL FROM FAR*/
 
 
 
     double[] increments = {0.000001, 0.00001, 0.0001, 0.001, 0.01};
-    int incrementIdx = 4; // starts at 0.001
+    int incrementIdx = 0; // starts at 0.001
 
     @Override
     public void init() {

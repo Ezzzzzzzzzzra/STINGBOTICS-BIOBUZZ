@@ -6,8 +6,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 @TeleOp
 public class kvTune extends OpMode {
     Shooter shooter = new Shooter();
-    public static double kV = 0;
-    public double kS = 0; //SET WITH TUNED VALUE
+    public static double kV = 0.000184;
+    public double kS = 0.065216; //SET WITH TUNED VALUE
 
     public double goalRPM = 3200; //SHOULD BE GREATEST EXPECTED RPM
 
