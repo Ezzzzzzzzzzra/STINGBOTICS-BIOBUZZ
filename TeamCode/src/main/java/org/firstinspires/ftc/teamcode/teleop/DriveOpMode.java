@@ -6,8 +6,12 @@ import static org.firstinspires.ftc.teamcode.hardware.MathFunctions.toInt;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.teamcode.hardware.AprilTag;
+import org.firstinspires.ftc.teamcode.hardware.AutonPosStorage;
 import org.firstinspires.ftc.teamcode.hardware.MecanumKinematics;
 
+import com.bylazar.configurables.annotations.Configurable;
+import com.bylazar.telemetry.JoinedTelemetry;
+import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.drivetrain.Drivetrain;
 import com.pedropathing.follower.Follower;
@@ -31,13 +35,14 @@ import org.firstinspires.ftc.teamcode.pedro.procedures.Tests;
 import java.util.function.Function;
 
 @TeleOp
-
+@Configurable
 public class DriveOpMode extends OpMode{
     // Create variables
     double[] motorPowers;
     Robot robot = new Robot();
 
     Shooter shooter = new Shooter();
+    public static double shooterRPM = 2700;
 
     boolean exposureSet = false;
 
@@ -84,7 +89,9 @@ public class DriveOpMode extends OpMode{
     double RAMP_SERVO_RANGE_DEG = 1800;
     double WIGGLE_DEG = 20;   // how far up the wiggle goes
     double LOW_POS = 0.55;    // park position (normal value) and bottom of the wiggle
-    double HIGH_POS = LOW_POS + WIGGLE_DEG / RAMP_SERVO_RANGE_DEG;   // 20 deg up ≈ 0.5611
+    double HIGH_POS = 0.612;
+
+    double WIGGLE_Low = HIGH_POS - 0.01388888888 ;
     double SWITCH_TIME = 0.4;
 
     state pollenState = state.ON;
@@ -106,6 +113,9 @@ public class DriveOpMode extends OpMode{
         telemetry.update();
         follower.setPose(p.of(53.47728013029317,7.231595614057394, 90));
         robot.cameraTilt.setPosition(0.9);
+        telemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
+
+
 
     }
     @Override
@@ -115,12 +125,12 @@ public class DriveOpMode extends OpMode{
         if (currentGamepad1.x && !previousGamepad1.x) {
             if (currentSide == team.RED) {
                 currentSide = team.BLUE;
-                follower.setPose(p.of(87.7, 134.25, 270));
+
             } else {
                 currentSide = team.RED;
-                follower.setPose(p.of(53.47728013029317, 7.231595614057394, 90));
             }
         }
+
         telemetry.addLine("INIT LOOP RUNNING");
         telemetry.addData("current side",currentSide);
         telemetry.update();
@@ -130,6 +140,23 @@ public class DriveOpMode extends OpMode{
     public void start(){
         robot.ramp.setPosition(0.55);
         aimState = state.ON;
+
+        if (AutonPosStorage.AutonPosChanges == true){
+            AutonPosStorage.AutonPosChanges = false;
+
+            follower.setPose(AutonPosStorage.AutonChangePos);
+            follower.hold(AutonPosStorage.AutonChangePos);
+
+
+        }else{if (currentSide == team.BLUE) {
+            //blue starting pos
+            follower.setPose(p.of(87.7, 134.25, 270));
+        } else {
+            //red starting pos
+            follower.setPose(p.of(53.47728013029317, 7.231595614057394, 90));
+        }
+
+        }
     }
     @Override
     public void loop(){
@@ -193,9 +220,9 @@ public class DriveOpMode extends OpMode{
 
         if(shooterState == state.ON){
             if(pollenState == state.ON){
-                shooter.setMotorRPM(2600);//SET
+                shooter.setMotorRPM(shooterRPM);//SET
             }else{
-                shooter.setMotorRPM(2650);
+                shooter.setMotorRPM(shooterRPM + 50);
             }
             if(aimState == state.ON){
                 turret.autoAim(follower);
@@ -214,7 +241,7 @@ public class DriveOpMode extends OpMode{
                 atTop = !atTop;
                 wiggleTimer.reset();
             }
-            robot.ramp.setPosition(atTop ? HIGH_POS : LOW_POS);
+            robot.ramp.setPosition(atTop ? HIGH_POS : WIGGLE_Low);
         } else {
             robot.ramp.setPosition(LOW_POS);           // parked when off
         }

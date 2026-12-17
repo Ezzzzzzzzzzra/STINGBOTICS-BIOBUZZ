@@ -1,14 +1,21 @@
 package org.firstinspires.ftc.teamcode.auto;
 
+import com.bylazar.telemetry.JoinedTelemetry;
+import com.bylazar.telemetry.PanelsTelemetry;
+import com.pedropathing.drivetrain.Drivetrain;
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.pedropathing.follower.Follower;
 import static com.pedropathing.ivy.groups.Groups.parallel;
+
+import org.firstinspires.ftc.teamcode.hardware.AutonPosStorage;
 import org.firstinspires.ftc.teamcode.hardware.Robot;
 import org.firstinspires.ftc.teamcode.hardware.Shooter;
 import org.firstinspires.ftc.teamcode.hardware.Turret;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.teleop.DriveOpMode;
+
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import static com.pedropathing.api.Paths.*;
@@ -20,6 +27,7 @@ import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.pedropathing.paths.Path;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 @Autonomous
@@ -27,6 +35,12 @@ public class EZAuton extends OpMode {
     private Follower follower;
     Robot robot = new Robot();
     ElapsedTime timer = new ElapsedTime();
+    Gamepad previousGamepad1 = new Gamepad();
+    Gamepad currentGamepad1 = new Gamepad();
+    Drivetrain drivetrain;
+    Gamepad previousGamepad2 = new Gamepad();
+    Gamepad currentGamepad2 = new Gamepad();
+    public DriveOpMode.team currentSide = DriveOpMode.team.UNKNOWN;
     Shooter shooter = new Shooter();
     Turret turret = new Turret();
     private final PoseFactory p = PoseFactory.degrees();
@@ -67,14 +81,15 @@ public class EZAuton extends OpMode {
     public Command shoot(){
         return sequential(
                 instant(() -> {
-                    shooter.setMotorRPM(3120);
+                    shooter.setPower(0.6);
 
                 }),
-                waitMs(350),
+                waitMs(2000),
                 instant(() -> robot.intake.setPower(1)),
-                waitMs(5000),
+                waitMs(700),
                 instant(()-> shooter.stopShooter()),
-                instant(()-> robot.intake.setPower(0))
+                instant(()-> robot.intake.setPower(0)),
+                instant(()-> turret.setTargetDegrees(0))
         );
     }
 
@@ -121,6 +136,26 @@ public class EZAuton extends OpMode {
         robot.init(hardwareMap, timer);;
         shooter.init(hardwareMap);
         turret.init(hardwareMap, timer);
+        telemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
+    }
+    public void init_loop(){
+        previousGamepad1.copy(currentGamepad1);
+        currentGamepad1.copy(gamepad1);
+        if (currentGamepad1.x && !previousGamepad1.x) {
+
+            if (currentSide == DriveOpMode.team.RED) {
+                currentSide = DriveOpMode.team.BLUE;
+                follower.setPose(p.of(87.7, 134.25, 270));
+            } else {
+                currentSide = DriveOpMode.team.RED;
+                follower.setPose(p.of(53.47728013029317, 7.231595614057394, 90));
+            }
+
+
+        }
+        telemetry.addLine("INIT LOOP RUNNING");
+        telemetry.addData("current side",currentSide);
+        telemetry.update();
     }
 
     @Override
@@ -129,7 +164,7 @@ public class EZAuton extends OpMode {
         robot.ballStopper.setPosition(0.42);
         robot.pinion.setPosition(1);
         robot.hood.setPosition(0.5);
-        turret.setTargetDegrees(-225);
+        turret.setTargetDegrees(-5);
         schedule(autoRoutine());
     }
 
@@ -137,6 +172,9 @@ public class EZAuton extends OpMode {
     public void loop() {
         follower.update();
         Scheduler.execute();
+
+        AutonPosStorage.AutonChangePos = follower.pose();
+        AutonPosStorage.AutonPosChanges = true;
 
     }
 
