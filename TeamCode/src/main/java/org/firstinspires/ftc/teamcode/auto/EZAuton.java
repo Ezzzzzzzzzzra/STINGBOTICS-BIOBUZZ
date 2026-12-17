@@ -23,18 +23,18 @@ import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 @Autonomous
-public class EZAutonRED extends OpMode {
+public class EZAuton extends OpMode {
     private Follower follower;
     Robot robot = new Robot();
     ElapsedTime timer = new ElapsedTime();
     Shooter shooter = new Shooter();
     Turret turret = new Turret();
     private final PoseFactory p = PoseFactory.degrees();
-    private final Pose startPose = p.of(39.6,6.6, 180);
-    private final Pose pose1 = p.of(25.89,6.6, 180);
-    private final Pose pose2 = p.of(9.67, 6.6, 180);
-    private final Pose pose3 = p.of(39.6, 6.6, 180);
-    private final Pose pose4 = p.of(27, 8, 180);
+    private final Pose startPose = p.of(53.52932154271692,7.169171142578125, 90);
+    private final Pose pose1 = p.of(53.52932154271692,15, 90);
+    private final Pose pose2 = p.of(28, 15, 90);
+    private final Pose pose3 = p.of(28, 98, 90);
+    private final Pose pose4 = p.of(10.5, 98, 90);
     private final Pose pose5 = p.of(27, 103, 90);
     private final Pose pose6 = p.of(11, 105, 90);
     private final Pose controlPose1 = p.of(31.81, 48.92, 140);
@@ -70,9 +70,9 @@ public class EZAutonRED extends OpMode {
                     shooter.setMotorRPM(3120);
 
                 }),
-                waitMs(400),
+                waitMs(350),
                 instant(() -> robot.intake.setPower(1)),
-                waitMs(6000),
+                waitMs(5000),
                 instant(()-> shooter.stopShooter()),
                 instant(()-> robot.intake.setPower(0))
         );
@@ -82,15 +82,9 @@ public class EZAutonRED extends OpMode {
         return sequential(
                 shoot(),
                 follow(follower, uno()),
-                parallel(
-                        follow(follower, dos()),
-                        intake()
-                ),
+                follow(follower, dos()),
                 follow(follower, tres()),
-                shoot(),
-                follow(follower, cuatro()),
-                follow(follower, cinco()),
-                follow(follower, seis())
+                follow(follower, cuatro())
 
         );
     }

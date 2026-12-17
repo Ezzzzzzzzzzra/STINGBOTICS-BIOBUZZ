@@ -23,7 +23,7 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@Autonomous
+//@Autonomous
 public class Auto extends OpMode {
     private Follower follower;
     Robot robot = new Robot();
