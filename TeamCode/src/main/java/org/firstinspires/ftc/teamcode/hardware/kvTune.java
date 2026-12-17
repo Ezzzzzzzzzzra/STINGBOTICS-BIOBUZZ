@@ -1,13 +1,17 @@
 package org.firstinspires.ftc.teamcode.hardware;
 
+import com.bylazar.configurables.annotations.Configurable;
+import com.bylazar.telemetry.JoinedTelemetry;
+import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 @TeleOp
+@Configurable
 public class kvTune extends OpMode {
     Shooter shooter = new Shooter();
-    public static double kV = 0.000184;
-    public double kS = 0.065216; //SET WITH TUNED VALUE
+    public static double kV = 0.0001632;
+    public double kS = 0.086; //SET WITH TUNED VALUE
 
     public double goalRPM = 3200; //SHOULD BE GREATEST EXPECTED RPM
 
@@ -18,6 +22,7 @@ public class kvTune extends OpMode {
     @Override
     public void init() {
         shooter.init(hardwareMap);
+        telemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
     }
     @Override
     public void loop(){

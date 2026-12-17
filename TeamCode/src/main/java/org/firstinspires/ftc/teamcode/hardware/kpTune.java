@@ -1,16 +1,18 @@
 package org.firstinspires.ftc.teamcode.hardware;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 @TeleOp
+@Configurable
 public class kpTune extends OpMode {
     Shooter shooter = new Shooter();
-    public static double kP = 0.001702;
-    public double kS = 0.065216; //SET WITH TUNED VALUE
-    public double kV = 0.000184; //SET WITH TUNED VALUE
+    public static double kP = 0.000414;
+    public double kS = 0.086; //SET WITH TUNED VALUE
+    public double kV = 0.0001632; //SET WITH TUNED VALUE
     public double goalRPM = 3200; /*SHOULD BE GREATEST EXPECTED RPM
     FOR EXAMPLE SHOOTING LARGE BALL FROM FAR*/
 
@@ -20,6 +22,7 @@ public class kpTune extends OpMode {
     int incrementIdx = 0; // starts at 0.001
 
     @Override
+
     public void init() {
         shooter.init(hardwareMap);
 
@@ -35,12 +38,12 @@ public class kpTune extends OpMode {
         }
         double currentStep = increments[incrementIdx];
 
-        if (gamepad1.a) {
+        if (gamepad1.triangle) {
             goalRPM = 3200;
-        }    else if (gamepad1.b) {
+        }    else if (gamepad1.circle) {
             goalRPM = 2900; /* SHOULD BE LOWEST REALISTIC VALUE
             FOR EXAMPLE SHOOTING SMALL BALL FROM CLOSE*/
-        }   else if(gamepad1.x) {
+        }   else if(gamepad1.cross) {
             goalRPM = 0;
         }
 

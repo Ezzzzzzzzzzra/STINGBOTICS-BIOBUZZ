@@ -74,14 +74,26 @@ public class DriveOpMode extends OpMode{
     state shooterState = state.OFF;
     state intakeState = state.OFF;
     state aimState = state.ON;
+    state rampState = state.OFF;
 
     AprilTag tags;
+
+    boolean atTop = false;
+
+    // ramp is a 5-turn servo: position 0-1 = 5 * 360 = 1800 degrees
+    double RAMP_SERVO_RANGE_DEG = 1800;
+    double WIGGLE_DEG = 20;   // how far up the wiggle goes
+    double LOW_POS = 0.55;    // park position (normal value) and bottom of the wiggle
+    double HIGH_POS = LOW_POS + WIGGLE_DEG / RAMP_SERVO_RANGE_DEG;   // 20 deg up ≈ 0.5611
+    double SWITCH_TIME = 0.4;
 
     state pollenState = state.ON;
     public double blueVal;
     public double greenVal;
     public double redVal;
     public double position = 0;
+
+    ElapsedTime wiggleTimer = new ElapsedTime();
     VectorF targetAprilTagPos;
     @Override
     public void init() {
@@ -181,9 +193,9 @@ public class DriveOpMode extends OpMode{
 
         if(shooterState == state.ON){
             if(pollenState == state.ON){
-                shooter.setMotorRPM(3120);//SET
+                shooter.setMotorRPM(2600);//SET
             }else{
-                shooter.setMotorRPM(3150);
+                shooter.setMotorRPM(2650);
             }
             if(aimState == state.ON){
                 turret.autoAim(follower);
@@ -195,6 +207,16 @@ public class DriveOpMode extends OpMode{
              shooter.setPower(-0.3);
         }else{
             shooter.stopShooter();
+        }
+
+        if (rampState == state.ON) {
+            if (wiggleTimer.seconds() > SWITCH_TIME) {    // time to flip
+                atTop = !atTop;
+                wiggleTimer.reset();
+            }
+            robot.ramp.setPosition(atTop ? HIGH_POS : LOW_POS);
+        } else {
+            robot.ramp.setPosition(LOW_POS);           // parked when off
         }
 
         if(intakeState == state.ON){
@@ -244,10 +266,11 @@ public class DriveOpMode extends OpMode{
 
         }
         if (currentGamepad1.a && !previousGamepad1.a){
-            robot.ramp.setPosition(0.55);
+            rampState = state.ON;
+            wiggleTimer.reset();
         }
         if(currentGamepad1.y && !previousGamepad1.y){
-            robot.ramp.setPosition(0.612);
+            rampState = state.OFF;
         }
 
         if(gamepad1.leftTriggerWasPressed()) {
@@ -308,7 +331,6 @@ public class DriveOpMode extends OpMode{
         telemetry.addData("heading" , follower.pose().heading());
         telemetry.addData("shooterRPM", shooter.getRPM());
         telemetry.addData("turret angle" , turret.turretAngle);
-        telemetry.addData("turret target ticks" , turret.targetTicks);
         telemetry.addData("turret actual ticks" , turret.turret.getCurrentPosition());
         //These things MUST be at the end of each loop. DO NOT MOVE
         telemetry.addLine("---------------------------");
@@ -320,6 +342,7 @@ public class DriveOpMode extends OpMode{
             telemetry.addLine("Tag: not visible");
         }
         telemetry.update();
+
 
     }
 
