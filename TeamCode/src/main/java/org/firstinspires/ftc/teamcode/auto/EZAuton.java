@@ -138,25 +138,7 @@ public class EZAuton extends OpMode {
         turret.init(hardwareMap, timer);
         telemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
     }
-    public void init_loop(){
-        previousGamepad1.copy(currentGamepad1);
-        currentGamepad1.copy(gamepad1);
-        if (currentGamepad1.x && !previousGamepad1.x) {
 
-            if (currentSide == DriveOpMode.team.RED) {
-                currentSide = DriveOpMode.team.BLUE;
-                follower.setPose(p.of(87.7, 134.25, 270));
-            } else {
-                currentSide = DriveOpMode.team.RED;
-                follower.setPose(p.of(53.47728013029317, 7.231595614057394, 90));
-            }
-
-
-        }
-        telemetry.addLine("INIT LOOP RUNNING");
-        telemetry.addData("current side",currentSide);
-        telemetry.update();
-    }
 
     @Override
     public void start() {
@@ -173,8 +155,7 @@ public class EZAuton extends OpMode {
         follower.update();
         Scheduler.execute();
 
-        AutonPosStorage.AutonChangePos = follower.pose();
-        AutonPosStorage.AutonPosChanges = true;
+
 
     }
 

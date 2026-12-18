@@ -115,7 +115,11 @@ public class DriveOpMode extends OpMode{
         robot.cameraTilt.setPosition(0.9);
         telemetry = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
 
-
+        // If an auto just ran and saved its side, start teleop on that side.
+        // X in init_loop can still change it.
+        if (AutonPosStorage.AutonPosChanges && AutonPosStorage.AutonSide != team.UNKNOWN) {
+            currentSide = AutonPosStorage.AutonSide;
+        }
 
     }
     @Override
